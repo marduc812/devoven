@@ -25,6 +25,7 @@ import {
   addDays,
   formatShortDate,
   getWeekReport,
+  getCurrentWeekSummary,
   getWeekRuler,
   isoWeekStart,
   toIsoDate,
@@ -32,7 +33,7 @@ import {
   type WeekReport,
 } from './logic';
 import { useShareLink } from '@/Components/Functions/ShareLink';
-import { WeekNumberArticle } from './weekArticle';
+import { weekNumberArticle } from './weekArticle';
 
 // ---------------------------------------------------------------------------
 // 1. Date Format Converter
@@ -296,6 +297,9 @@ export function WeekNumberCalculator({ serverToday }: { serverToday?: string } =
     });
   }, [report]);
 
+  /** This week, whatever date the field below is set to. */
+  const current = useMemo(() => (today ? getCurrentWeekSummary(today) : null), [today]);
+
   const presets = [
     ...(today ? [{ label: 'Today', value: today }] : []),
     { label: '2026-04-08', value: '2026-04-08' },
@@ -306,6 +310,21 @@ export function WeekNumberCalculator({ serverToday }: { serverToday?: string } =
 
   const panelContent = (
     <div className="flex flex-col gap-6 w-full">
+      {current && (
+        <div className="border border-gray-900 px-5 py-5 flex flex-col gap-2">
+          <p className="text-2xl sm:text-4xl font-black text-gray-900 tracking-tight">
+            It is week {current.report.isoWeek} of {current.report.isoWeekYear}
+          </p>
+          <p className="text-sm text-gray-700">
+            {current.report.longDate}. Week {current.report.isoWeek} runs Monday to Sunday, {current.range}.
+          </p>
+          <p className="text-sm text-gray-500">
+            Last week was week {current.lastWeek.isoWeek}. Next week is week {current.nextWeek.isoWeek}.
+            {' '}US week number: {current.report.usWeek}.
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
@@ -535,9 +554,9 @@ export function WeekNumberCalculator({ serverToday }: { serverToday?: string } =
 
   return (
     <Panel
-      article={WeekNumberArticle}
-      title="Week Number Calculator"
-      description="Find the week number for any date under both conventions — ISO 8601, where weeks run Monday to Sunday and week 1 holds the first Thursday, and the US rule, where weeks run Sunday to Saturday and week 1 holds 1 January. Example: [1 2026-04-08 2] is ISO 2026-W15."
+      article={today ? weekNumberArticle(today) : undefined}
+      title="Current Week Number"
+      description="This week's number, and the ISO 8601 or US week number for any date. Example: [1 2026-04-08 2] is ISO 2026-W15."
       backColor="cyan"
       extraElements={panelContent}
     />

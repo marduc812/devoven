@@ -1,4 +1,6 @@
 import {
+  getCurrentWeekSummary,
+  getIsoWeekList,
   parseDate,
   formatDateOutput,
   convertDateFormat,
@@ -733,5 +735,24 @@ describe('formatNextRunTimes', () => {
 
   it('returns empty array for empty input', () => {
     expect(formatNextRunTimes([], 5)).toHaveLength(0);
+  });
+});
+
+describe('getCurrentWeekSummary', () => {
+  it('gives this week, last week and next week', () => {
+    const s = getCurrentWeekSummary('2026-12-03');
+    expect([s.lastWeek.isoWeek, s.report.isoWeek, s.nextWeek.isoWeek]).toEqual([48, 49, 50]);
+    expect(s.range).toBe('30 Nov – 6 Dec');
+  });
+
+  it('crosses a 53-week year boundary', () => {
+    const s = getCurrentWeekSummary('2027-01-04');
+    expect([s.lastWeek.isoWeekYear, s.lastWeek.isoWeek]).toEqual([2026, 53]);
+    expect(s.report.isoWeek).toBe(1);
+  });
+
+  it('lists every week of the year', () => {
+    expect(getIsoWeekList(2026)).toHaveLength(53);
+    expect(getIsoWeekList(2027)).toHaveLength(52);
   });
 });

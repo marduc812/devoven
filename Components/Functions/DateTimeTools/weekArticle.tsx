@@ -1,5 +1,6 @@
 import React from 'react';
 import ToolArticle, { ArticleSection, ArticleFaq } from '@/Components/MainView/MainPanel/ToolArticle';
+import { formatShortDate, getCurrentWeekSummary, getIsoWeekList } from './logic';
 
 const cell = 'border border-gray-200 px-3 py-1.5 text-left';
 const code = 'font-mono text-xs bg-gray-50 border border-gray-200 px-1 py-0.5';
@@ -120,40 +121,76 @@ const sections: ArticleSection[] = [
     },
 ];
 
-const faq: ArticleFaq[] = [
-    {
-        question: 'What week number is it this week?',
-        answer: 'The calculator at the top of this page opens on today and shows the current week under both conventions: the ISO 8601 week number used across Europe and most business software, and the US week number that counts from the week containing 1 January. They agree for most of the year and differ around the turn of it.',
-    },
-    {
-        question: 'How many weeks are in a year?',
-        answer: '52 in most years and 53 in a few. An ISO year has 53 weeks when it begins on a Thursday, or when it is a leap year beginning on a Wednesday. 2015, 2020 and 2026 are 53-week years; the next after that is 2032.',
-    },
-    {
-        question: 'Is 1 January always in week 1?',
-        answer: 'Not under ISO 8601. If 1 January falls on a Friday, Saturday or Sunday, it belongs to the last week of the previous year, because its week has its Thursday in that year. Under the US convention 1 January is in week 1 by definition, which is exactly where the two systems part company.',
-    },
-    {
-        question: 'How do I calculate the ISO week number myself?',
-        answer: 'Take the Thursday of the week your date falls in, by moving to Monday and then adding three days. The year of that Thursday is the ISO week-year. Count the days from 1 January of that year to the Thursday, divide by 7 and add 1, and you have the week number.',
-    },
-    {
-        question: 'What does 2026-W15 mean?',
-        answer: 'It is the ISO 8601 notation for a whole week: week 15 of the ISO week-year 2026, running Monday 6 April to Sunday 12 April 2026. Adding a day digit, as in 2026-W15-3, names Wednesday of that week, since ISO numbers days 1 for Monday through 7 for Sunday.',
-    },
-    {
-        question: 'Which countries use week numbers?',
-        answer: 'They are part of everyday planning across Northern and Central Europe, particularly in Germany (Kalenderwoche), the Nordic countries and the Netherlands, where a meeting in "week 32" needs no explanation. In the US they turn up mostly in retail, broadcast and payroll calendars rather than in general conversation.',
-    },
-];
+/** Built per day, because half of what people ask is about the current week. */
+export function weekNumberArticle(today: string) {
+    const { report, lastWeek, nextWeek, range } = getCurrentWeekSummary(today);
+    const year = report.isoWeekYear;
 
-export const WeekNumberArticle = (
-    <ToolArticle
-        name="Week Number Calculator"
-        path="/converting/week-number-calculator"
-        description="Find the current week number, or the ISO 8601 and US week number for any date, with the week's start and end dates."
-        category="BusinessApplication"
-        sections={sections}
-        faq={faq}
-    />
-);
+    const yearSection: ArticleSection = {
+        heading: `Week numbers ${year}`,
+        body: (
+            <div className="overflow-x-auto">
+                <table className="text-sm border-collapse w-full">
+                    <thead>
+                        <tr>
+                            {['Week', 'Monday', 'Sunday'].map(h => (
+                                <th key={h} scope="col" className={`${cell} text-[10px] font-bold uppercase tracking-widest text-gray-500`}>{h}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {getIsoWeekList(year).map(w => (
+                            <tr key={w.week} className={w.week === report.isoWeek ? 'bg-gray-100 font-bold' : undefined}>
+                                <th scope="row" className={`${cell} text-gray-900`}>Week {w.week}</th>
+                                <td className={`${cell} text-gray-700`}>{formatShortDate(w.start)} {w.start.getUTCFullYear()}</td>
+                                <td className={`${cell} text-gray-700`}>{formatShortDate(w.end)} {w.end.getUTCFullYear()}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        ),
+    };
+
+    const faq: ArticleFaq[] = [
+        {
+            question: 'What week number is it this week?',
+            answer: `It is week ${report.isoWeek} of ${year}, running Monday to Sunday, ${range}, under ISO 8601. The US week number for today is ${report.usWeek}.`,
+        },
+        {
+            question: 'What was last week\'s number, and what is next week\'s?',
+            answer: `Last week was week ${lastWeek.isoWeek} of ${lastWeek.isoWeekYear}. Next week is week ${nextWeek.isoWeek} of ${nextWeek.isoWeekYear}.`,
+        },
+        {
+            question: 'How many weeks are in a year?',
+            answer: '52 in most years and 53 in a few. An ISO year has 53 weeks when it begins on a Thursday, or when it is a leap year beginning on a Wednesday. 2015, 2020 and 2026 are 53-week years; the next after that is 2032.',
+        },
+        {
+            question: 'Is 1 January always in week 1?',
+            answer: 'Not under ISO 8601. If 1 January falls on a Friday, Saturday or Sunday, it belongs to the last week of the previous year, because its week has its Thursday in that year. Under the US convention 1 January is in week 1 by definition, which is exactly where the two systems part company.',
+        },
+        {
+            question: 'How do I calculate the ISO week number myself?',
+            answer: 'Take the Thursday of the week your date falls in, by moving to Monday and then adding three days. The year of that Thursday is the ISO week-year. Count the days from 1 January of that year to the Thursday, divide by 7 and add 1, and you have the week number.',
+        },
+        {
+            question: 'What does 2026-W15 mean?',
+            answer: 'It is the ISO 8601 notation for a whole week: week 15 of the ISO week-year 2026, running Monday 6 April to Sunday 12 April 2026. Adding a day digit, as in 2026-W15-3, names Wednesday of that week, since ISO numbers days 1 for Monday through 7 for Sunday.',
+        },
+        {
+            question: 'Which countries use week numbers?',
+            answer: 'They are part of everyday planning across Northern and Central Europe, particularly in Germany (Kalenderwoche), the Nordic countries and the Netherlands, where a meeting in "week 32" needs no explanation. In the US they turn up mostly in retail, broadcast and payroll calendars rather than in general conversation.',
+        },
+    ];
+
+    return (
+        <ToolArticle
+            name="Week Number Calculator"
+            path="/converting/week-number-calculator"
+            description="Find the current week number, or the ISO 8601 and US week number for any date, with the week's start and end dates."
+            category="BusinessApplication"
+            sections={[yearSection, ...sections]}
+            faq={faq}
+        />
+    );
+}

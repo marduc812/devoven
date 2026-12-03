@@ -666,3 +666,38 @@ export function formatNextRunTimes(dates: Date[], count: number): string[] {
     })
   );
 }
+
+export interface CurrentWeekSummary {
+  report: WeekReport;
+  lastWeek: WeekReport;
+  nextWeek: WeekReport;
+  /** `30 Nov – 6 Dec`, the Monday to Sunday of the ISO week. */
+  range: string;
+}
+
+/**
+ * The plain answer to "what week is it", plus the weeks either side. Used for
+ * the page title and description as well as the headline, so they cannot
+ * disagree with each other.
+ */
+export function getCurrentWeekSummary(today: string): CurrentWeekSummary {
+  const report = getWeekReport(today);
+  const date = new Date(`${report.date}T00:00:00Z`);
+  const shifted = (days: number) => getWeekReport(toIsoDate(addDays(date, days)));
+  const monday = startOfIsoWeek(date);
+
+  return {
+    report,
+    lastWeek: shifted(-7),
+    nextWeek: shifted(7),
+    range: `${formatShortDate(monday)} – ${formatShortDate(addDays(monday, 6))}`,
+  };
+}
+
+/** Every ISO week of `isoYear` with its Monday and Sunday. */
+export function getIsoWeekList(isoYear: number) {
+  return Array.from({ length: weeksInIsoYear(isoYear) }, (_, i) => {
+    const start = isoWeekStart(isoYear, i + 1);
+    return { week: i + 1, start, end: addDays(start, 6) };
+  });
+}

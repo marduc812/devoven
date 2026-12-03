@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import BasicConverter from '@/Components/MainView/MainPanel/BasicConverter';
 import { convertRoman } from './logic';
+import { RomanNumeralArticle } from './romanArticle';
 
 export function RomanNumerals() {
   const [fromValue, setFromValue] = useState('');
@@ -32,6 +33,7 @@ export function RomanNumerals() {
       fromTitle="Number or Roman Numeral"
       toTitle="Conversion & Reference"
       backColor="cyan"
+      article={RomanNumeralArticle}
     />
   );
 }

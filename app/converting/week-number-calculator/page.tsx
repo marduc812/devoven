@@ -1,29 +1,26 @@
 import { WeekNumberCalculator } from '@/Components/Functions/DateTimeTools';
+import { getCurrentWeekSummary } from '@/Components/Functions/DateTimeTools/logic';
 import type { Metadata } from 'next';
 import { toolMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = toolMetadata('/converting/week-number-calculator', {
-  title: 'Week Number Calculator — What Week Is It? | DevOven',
-  description: 'What week number is it? Find the current ISO 8601 and US week number, or the week for any date, with its start and end dates, day of year and days until year end.',
-});
-
 /**
- * Rebuilt hourly so the rendered HTML carries today's date rather than the
- * date of the last deploy. "What week number is it this week" is the query
- * this page exists for, and a crawler that only sees an empty form cannot tell
- * that the page answers it.
+ * Rebuilt hourly so the rendered HTML, title and description carry this week
+ * rather than the week of the last deploy. "What week number is it" is the
+ * query this page exists for, so the answer has to be in the search result.
  */
 export const revalidate = 3600;
 
-const page = () => {
-  const now = new Date();
-  const serverToday = [
-    now.getUTCFullYear(),
-    String(now.getUTCMonth() + 1).padStart(2, '0'),
-    String(now.getUTCDate()).padStart(2, '0'),
-  ].join('-');
+const utcToday = () => new Date().toISOString().slice(0, 10);
 
-  return <WeekNumberCalculator serverToday={serverToday} />;
-};
+export function generateMetadata(): Metadata {
+  const { report, lastWeek, nextWeek, range } = getCurrentWeekSummary(utcToday());
+
+  return toolMetadata('/converting/week-number-calculator', {
+    title: `Current Week Number: Week ${report.isoWeek}, ${report.isoWeekYear} (${range})`,
+    description: `This week is week ${report.isoWeek} of ${report.isoWeekYear} (${range}, ISO 8601). Last week was ${lastWeek.isoWeek}, next week is ${nextWeek.isoWeek}. See US week numbers or check any date.`,
+  });
+}
+
+const page = () => <WeekNumberCalculator serverToday={utcToday()} />;
 
 export default page;
