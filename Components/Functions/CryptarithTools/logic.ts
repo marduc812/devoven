@@ -10,7 +10,7 @@ export interface CryptarithResult {
  * Parse a cryptarithmetic puzzle string like "SEND + MORE = MONEY"
  * Returns: { addends, sum }
  */
-function parsePuzzle(puzzle: string): { addends: string[]; sum: string } {
+export function parsePuzzle(puzzle: string): { addends: string[]; sum: string } {
   // Support: A + B = C or A + B + C = D etc.
   const cleaned = puzzle.toUpperCase().replace(/\s+/g, ' ').trim();
   const eqIdx = cleaned.indexOf('=');
