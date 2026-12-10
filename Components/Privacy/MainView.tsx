@@ -119,7 +119,7 @@ const PrivacyMainView = () => {
                 <Table>
                     <Row label='What is my IP' value='Reads your IP, user agent and language from your own request and hands them straight back to you. Nothing is stored.' />
                     <Row label='Google Maps key scanner' value='Sends the API key you enter to Google, to test whether it is restricted. The key is used for that check and not retained.' />
-                    <Row label='Feedback form' value='Your message, your email if you fill it in, plus the page you were on and your browser’s user agent, delivered to the site owner over Telegram.' />
+                    <Row label='Feedback form' value='Your message and your email, plus your IP address, the page you were on and your browser’s user agent, delivered to the site owner over Telegram.' />
                 </Table>
             </Section>
 

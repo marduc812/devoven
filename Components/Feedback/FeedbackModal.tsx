@@ -27,6 +27,10 @@ const FeedbackModal = ({ variant = 'footer' }: FeedbackModalProps) => {
       toast.error('Please enter a message.');
       return;
     }
+    if (!email.trim()) {
+      toast.error('Please enter your email.');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/feedback', {
@@ -106,8 +110,9 @@ const FeedbackModal = ({ variant = 'footer' }: FeedbackModalProps) => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email (optional, if you'd like a reply)"
+                placeholder="Your email"
                 maxLength={200}
+                required
                 className="w-full rounded-md border border-gray-300 dark:border-white/15 bg-transparent p-2 text-sm"
               />
               {/* Honeypot: hidden from real users, bots tend to fill it. */}

@@ -21,7 +21,13 @@ export async function POST(request: NextRequest) {
   if (message.length > 2000) {
     return NextResponse.json({ ok: false, error: 'Message is too long.' }, { status: 400 });
   }
-  const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  if (!email) {
+    return NextResponse.json({ ok: false, error: 'Email is required.' }, { status: 400 });
+  }
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json({ ok: false, error: 'Please enter a valid email.' }, { status: 400 });
+  }
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -44,10 +50,21 @@ export async function POST(request: NextRequest) {
     (request.headers.get('referer') || 'unknown').slice(0, 300),
   );
   const userAgent = (request.headers.get('user-agent') || 'unknown').slice(0, 300);
+  // Vercel sets x-real-ip and x-forwarded-for itself and overwrites anything the
+  // client sent, so these are the sender's real address. cf-connecting-ip is
+  // deliberately not read: nothing sits in front of Vercel to set it, so a client
+  // could forge it.
+  const forwarded = request.headers.get('x-forwarded-for');
+  const ip = (
+    request.headers.get('x-real-ip') ||
+    (forwarded ? forwarded.split(',')[0].trim() : '') ||
+    'unknown'
+  ).slice(0, 100);
   const text =
     `🛎️ New DevOven feedback\n\n` +
     `${message}\n\n` +
-    `✉️ ${email || '(no email)'}\n` +
+    `✉️ ${email}\n` +
+    `🌐 ${ip}\n` +
     `🔗 ${referer}\n` +
     `🖥️ ${userAgent}`;
 
