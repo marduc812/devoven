@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Panel from '@/Components/MainView/MainPanel/Panel';
 import { formatUuidsAsText, formatUlidsAsText, buildVCard, validateBcryptRounds, buildHtpasswdEntry, arrayBufferToPem } from './logic';
 
@@ -146,31 +146,41 @@ export function QrCodeGenerator() {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [error, setError] = useState('');
 
-  const generate = async () => {
-    setError('');
-    setQrDataUrl('');
-    try {
-      const QRCode = (await import('qrcode')).default;
-      let content = '';
-      if (tab === 'vcard') {
-        content = buildVCard(vcName, vcPhone, vcEmail, vcUrl);
-      } else {
-        content = inputText;
-      }
-      if (!content.trim()) {
-        setError('Please enter some content to encode.');
-        return;
-      }
-      if (content.length > QR_MAX_CHARS) {
-        setError(`Text is too large to create a QR code (${content.length} / ${QR_MAX_CHARS} characters max).`);
-        return;
-      }
-      const dataUrl = await QRCode.toDataURL(content, { errorCorrectionLevel: 'M', width: 300 });
-      setQrDataUrl(dataUrl);
-    } catch {
-      setError('Failed to generate QR code. Check your input.');
+  // Re-render the code on every edit. The short delay keeps fast typing from
+  // queueing a render per keystroke, and `cancelled` drops a result that
+  // finishes after newer input has already started its own.
+  useEffect(() => {
+    const content = tab === 'vcard' ? buildVCard(vcName, vcPhone, vcEmail, vcUrl) : inputText;
+    const hasInput = tab === 'vcard' ? [vcName, vcPhone, vcEmail, vcUrl].some(v => v.trim()) : inputText.trim();
+    if (!hasInput) {
+      setError('');
+      setQrDataUrl('');
+      return;
     }
-  };
+    if (content.length > QR_MAX_CHARS) {
+      setError(`Text is too large to create a QR code (${content.length} / ${QR_MAX_CHARS} characters max).`);
+      setQrDataUrl('');
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const QRCode = (await import('qrcode')).default;
+        const dataUrl = await QRCode.toDataURL(content, { errorCorrectionLevel: 'M', width: 300 });
+        if (cancelled) return;
+        setError('');
+        setQrDataUrl(dataUrl);
+      } catch {
+        if (cancelled) return;
+        setError('Failed to generate QR code. Check your input.');
+        setQrDataUrl('');
+      }
+    }, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [tab, inputText, vcName, vcPhone, vcEmail, vcUrl]);
 
   const tabButtonClass = (t: QrTab) =>
     `px-4 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors ${
@@ -222,8 +232,6 @@ export function QrCodeGenerator() {
               ))}
             </div>
           )}
-
-          <button onClick={generate} className={buttonPrimaryClass}>Generate QR Code</button>
 
           {error && <div className="bg-red-50 border border-red-200 px-4 py-3 text-red-700 text-sm">{error}</div>}
 
