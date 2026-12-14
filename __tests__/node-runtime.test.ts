@@ -4,12 +4,12 @@ import path from 'node:path';
 const { assertSupportedNode } = require('../scripts/check-node.cjs');
 
 describe('Node security minimum', () => {
-  it.each(['22.23.4', '22.23.5', '22.24.0', '22.30.0'])('accepts patched Node %s', version => {
+  it.each(['26.15.0', '26.15.1', '26.16.0'])('accepts patched Node %s', version => {
     expect(() => assertSupportedNode(version)).not.toThrow();
   });
 
-  it.each(['20.20.2', '22.13.0', '22.22.9', '22.23.3', '24.22.0', '24.22.1', '26.12.1', '22.23.4-rc.1', 'invalid'])('rejects unsupported Node %s', version => {
-    expect(() => assertSupportedNode(version)).toThrow('requires Node.js >=22.23.4 <23');
+  it.each(['22.24.0', '24.24.0', '26.14.0', '26.15.0-rc.1', '27.0.0', 'invalid'])('rejects unsupported Node %s', version => {
+    expect(() => assertSupportedNode(version)).toThrow('requires Node.js >=26.15.0 <27');
   });
 
   it('checks the actual process version by default', () => {
@@ -19,7 +19,7 @@ describe('Node security minimum', () => {
   it('rejects a vulnerable runtime when Next loads its configuration', () => {
     const config = path.resolve(__dirname, '../next.config.js');
     expect(() => execFileSync(process.execPath, ['-e',
-      `Object.defineProperty(process.versions, 'node', { value: '22.23.3' }); require(${JSON.stringify(config)});`,
-    ], { stdio: 'pipe' })).toThrow(/requires Node.js >=22.23.4 <23/);
+      `Object.defineProperty(process.versions, 'node', { value: '26.14.0' }); require(${JSON.stringify(config)});`,
+    ], { stdio: 'pipe' })).toThrow(/requires Node.js >=26.15.0 <27/);
   });
 });

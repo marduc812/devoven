@@ -15,7 +15,7 @@ There is no lint script. Next 16 removed `next lint`, and ESLint went with it,
 so `npm run build` is the type check and `npm test` is the suite. Adding a
 linter back is a deliberate decision, not a side errand.
 
-Node 22.x is required (specified in `package.json` `engines`).
+Node 26.x is required (specified in `package.json` `engines`).
 
 Tests live in `__tests__/` and run with Jest. They import pure logic from
 `Components/Functions/` (mostly `Utils.ts` and the per-tool logic modules)

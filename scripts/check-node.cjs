@@ -1,11 +1,11 @@
-// The October 2026 Node security fixes start at 22.23.4 on this release line.
+// Node 26.15.0 includes the December 2026 security fixes.
 function assertSupportedNode(version = process.versions.node) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
-  const [major, minor, patch] = match ? match.slice(1).map(Number) : [];
-  if (major !== 22 || minor < 23 || (minor === 23 && patch < 4)) {
+  const [major, minor] = match ? match.slice(1).map(Number) : [];
+  if (major !== 26 || minor < 15) {
     throw new Error(
-      `DevOven requires Node.js >=22.23.4 <23. You are running ${version}. ` +
-      'Run nvm install && nvm use, or install a patched Node.js 22 release.',
+      `DevOven requires Node.js >=26.15.0 <27. You are running ${version}. ` +
+      'Run nvm install && nvm use, or install a patched Node.js 26 release.',
     );
   }
 }

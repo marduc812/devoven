@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-Node 22.x, per `engines` in `package.json`. Nothing else is required: no
+Node 26.x, per `engines` in `package.json`. Nothing else is required: no
 database, no API keys, no accounts. The optional environment variables in
 `.env.example` only affect analytics and the feedback form.
 

@@ -20,21 +20,14 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. The project requires Node 22.23.4 or newer
-within Node 22. `.nvmrc` selects 22.23.4 for development and CI. If you do not
-use nvm, install a supported Node 22 release yourself. npm rejects unsupported
-versions, and Next.js checks the runtime again when it loads its configuration.
+Open <http://localhost:3000>. DevOven requires Node 26.15.0 or a newer
+Node 26 release. `.nvmrc` pins 26.15.0 for development and CI. It comes with
+npm 11.21.3. Use npm 11 for dependency updates and run `npm ci` before testing
+or building.
 
-Use npm 10.9.9 or newer within npm 10, as selected by the package engines.
-The lockfile uses npm 10's handling of security overrides. Generate dependency
-updates with npm 10, and run `npm ci` before testing or building an update.
-
-This minimum includes the [October 21, 2026 Node security fixes](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases),
-including CVE-2026-111497 in the Brotli decoder. Updating npm packages alone
-does not patch Node's bundled decoder. Self-hosters must upgrade the Node
-binary and restart the app. Vercel manages Node patch versions; keep the
-project on Node 22 and verify the deployed runtime has the fixes. See
-[Vercel's advisory](https://vercel.com/kb/bulletin/node-js-security-advisory).
+Node 26.15.0 includes the [December 2026 Node security fixes](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
+Vercel manages Node patch updates. If you self-host, update your Node binary
+and restart the app when security patches come out.
 
 | Command | What it does |
 | --- | --- |
