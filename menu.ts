@@ -310,6 +310,7 @@ export const menu: MenuGroupType[] = [
                     {"name": "ULID Generator", "link": "/tools/ulid-generator", "type": "dev", "tag": ""},
                     {"name": "QR Code Generator", "link": "/tools/qr-code-generator", "type": "dev", "tag": ""},
                     {"name": "Barcode Generator", "link": "/tools/barcode-generator", "type": "dev", "tag": ""},
+                    {"name": "YouTube Subscribe Link Generator", "link": "/tools/youtube-subscribe-link-generator", "type": "dev", "tag": ""},
                     {"name": "Bcrypt Hash Generator", "link": "/tools/bcrypt-generator", "type": "Security", "tag": ""},
                     {"name": ".htpasswd Generator", "link": "/tools/htpasswd-generator", "type": "Security", "tag": ""},
                     {"name": "RSA Key Pair Generator", "link": "/tools/rsa-key-pair-generator", "type": "Security", "tag": ""},
