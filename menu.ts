@@ -474,6 +474,7 @@ export const menu: MenuGroupType[] = [
                     {"name": "ERD Text Generator", "link": "/tools/erd-text", "type": "code", "tag": ""},
                     {"name": "Connection String Builder", "link": "/tools/connection-string", "type": "dev", "tag": ""},
                     {"name": "CSS Grid Generator", "link": "/tools/css-grid", "type": "UX", "tag": ""},
+                    {"name": "Box Shadow CSS Generator", "link": "/tools/box-shadow-generator", "type": "UX", "tag": ""},
                     {"name": "Bundle Size Estimator", "link": "/tools/bundle-size", "type": "dev", "tag": ""},
                     {"name": "Security Headers Generator", "link": "/tools/security-headers", "type": "Security", "tag": ""},
                     {"name": "LDAP Query Builder", "link": "/tools/ldap-query", "type": "dev", "tag": ""},

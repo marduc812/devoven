@@ -1,0 +1,23 @@
+.canvas {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+/* The test backgrounds and sample stay fixed when the site theme changes. */
+.lightCanvas {
+  --dot: theme('colors.gray.300');
+  background-color: theme('colors.gray.100');
+}
+
+.darkCanvas {
+  --dot: theme('colors.gray.600');
+  background-color: theme('colors.gray.800');
+}
+
+.sample {
+  width: min(58%, 13rem);
+  aspect-ratio: 1.42;
+  border: 1px solid theme('colors.gray.300');
+  background-color: theme('colors.white');
+}
