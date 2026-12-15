@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { FileDropZone, FileTextArea, LoadFileButton } from '@/Components/View/FileInput';
 import Panel from '@/Components/MainView/MainPanel/Panel';
 import {
@@ -25,6 +25,33 @@ const DEFAULT_PAYLOAD = JSON.stringify(
 );
 const DEFAULT_SECRET = 'your-256-bit-secret';
 
+const claimDateFormat = new Intl.DateTimeFormat('en', {
+  dateStyle: 'medium',
+  timeStyle: 'medium',
+  timeZone: 'UTC',
+  hourCycle: 'h23',
+});
+
+function readClaimDates(token: string) {
+  const claims = [
+    { key: 'iat', label: 'Issued at' },
+    { key: 'exp', label: 'Expires at' },
+  ] as const;
+
+  try {
+    const payload = JSON.parse(decodeJwtParts(token).payload);
+    return claims.flatMap(({ key, label }) => {
+      const seconds = payload?.[key];
+      if (typeof seconds !== 'number') return [];
+      const date = new Date(seconds * 1000);
+      if (!Number.isFinite(date.getTime())) return [];
+      return [{ key, label, date }];
+    });
+  } catch {
+    return [];
+  }
+}
+
 const ALG_GROUPS: { label: string; algs: JwtAlgorithm[] }[] = [
   { label: 'HMAC (symmetric)', algs: ['HS256', 'HS384', 'HS512'] },
   { label: 'RSA', algs: ['RS256', 'RS384', 'RS512'] },
@@ -38,6 +65,7 @@ type KeyOverrides = { s?: string; priv?: string; pub?: string };
 
 export function JwtEditor() {
   const [token, setToken] = useState('');
+  const claimDates = useMemo(() => readClaimDates(token), [token]);
   const [header, setHeader] = useState(DEFAULT_HEADER);
   const [payload, setPayload] = useState(DEFAULT_PAYLOAD);
   const [secret, setSecret] = useState(DEFAULT_SECRET);
@@ -448,6 +476,18 @@ export function JwtEditor() {
               />
             </FileDropZone>
           </div>
+          {claimDates.length > 0 && (
+            <dl className="flex flex-col gap-1 text-xs text-gray-600">
+              {claimDates.map(({ key, label, date }) => (
+                <div key={key} className="flex flex-wrap gap-x-2">
+                  <dt className="font-semibold">{label} ({key})</dt>
+                  <dd>
+                    <time dateTime={date.toISOString()}>{claimDateFormat.format(date)} UTC</time>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {decodeError && (
             <p className="text-red-600 text-xs font-mono">{decodeError}</p>
           )}

@@ -53,6 +53,21 @@ async function edit(index: number, value: string) {
   });
 }
 
+it('shows UTC claim dates for the encoded token as it changes', async () => {
+  const dates = () => Array.from(container.querySelectorAll('time'), time => time.dateTime);
+  const token = `${base64urlEncodeString('{"alg":"none"}')}.${base64urlEncodeString('{"iat":0,"exp":3600}')}.`;
+  await edit(0, token);
+  expect(dates()).toEqual(['1970-01-01T00:00:00.000Z', '1970-01-01T01:00:00.000Z']);
+  expect(container.textContent).toContain('Jan 1, 1970, 01:00:00 UTC');
+
+  await edit(2, '{"iat":"invalid","exp":7200}');
+  expect(dates()).toEqual(['1970-01-01T02:00:00.000Z']);
+  await edit(2, '{');
+  expect(dates()).toEqual(['1970-01-01T02:00:00.000Z']);
+  await edit(0, 'incomplete-token');
+  expect(dates()).toEqual([]);
+});
+
 it('updates and re-signs header and payload edits without pressing the update button', async () => {
   await edit(1, JSON.stringify({ alg: 'HS512', typ: 'JWT', kid: 'new-key' }));
   expect(JSON.parse(decodeJwtParts(field(0).value).header)).toEqual({
