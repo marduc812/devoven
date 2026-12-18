@@ -22,6 +22,7 @@ export const THIRD_PARTY_LIBRARIES: ThirdPartyLibrary[] = [
     { name: '@eslint-community/regexpp', license: 'MIT', url: 'https://github.com/eslint-community/regexpp', used: 'Regex parsing behind the ReDoS analyser' },
     { name: '@modelcontextprotocol/sdk', license: 'MIT', url: 'https://github.com/modelcontextprotocol/typescript-sdk', used: 'The MCP server at /api/mcp on self-hosted instances' },
     { name: '@noble/hashes', license: 'MIT', url: 'https://github.com/paulmillr/noble-hashes', used: 'BLAKE2, BLAKE3, and the PBKDF2, HKDF, scrypt and Argon2 key derivation functions' },
+    { name: '@sqlite.org/sqlite-wasm', license: 'Apache-2.0', url: 'https://github.com/sqlite/sqlite-wasm', used: 'Local SQLite file browsing and queries' },
     { name: '@vercel/analytics', license: 'MIT', url: 'https://github.com/vercel/analytics', used: 'Page view counts' },
     { name: 'bcryptjs', license: 'BSD-3-Clause', url: 'https://github.com/dcodeIO/bcrypt.js', used: 'Bcrypt hashing and verification' },
     { name: 'bz2', license: 'MIT', url: 'https://github.com/sheetjs/bz2', used: 'Bzip2 decompression' },

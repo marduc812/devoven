@@ -23,6 +23,7 @@
     "@eslint-community/regexpp": "^4.12.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@noble/hashes": "^2.4.0",
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "@vercel/analytics": "^2.0.1",
     "bcryptjs": "^3.0.3",
     "bz2": "^1.0.1",

@@ -468,6 +468,7 @@ export const menu: MenuGroupType[] = [
                     {"name": "API Rate Limit Calculator", "link": "/tools/rate-limit-calc", "type": "dev", "tag": ""},
                     {"name": "Code Complexity Estimator", "link": "/tools/complexity", "type": "code", "tag": ""},
                     {"name": "Tech Stack Detector", "link": "/tools/stack-detector", "type": "dev", "tag": ""},
+                    {"name": "SQLite Browser", "link": "/tools/sqlite-browser", "type": "code", "tag": ""},
                     {"name": "SQL Schema Generator", "link": "/tools/sql-schema-gen", "type": "code", "tag": ""},
                     {"name": "Database Index Advisor", "link": "/tools/db-index-advisor", "type": "code", "tag": ""},
                     {"name": "JSON to SQL INSERT", "link": "/tools/json-to-sql", "type": "code", "tag": ""},
