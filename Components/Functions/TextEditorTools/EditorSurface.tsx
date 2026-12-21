@@ -29,6 +29,7 @@ type Props = {
   initialView?: TabView;
   /** Surface height in pixels, or null for the default 60vh. */
   height: number | null;
+  fullScreen?: boolean;
   /** Reports a dragged or keyed height; null resets to the default. */
   onHeightChange: (height: number | null) => void;
 };
@@ -67,6 +68,7 @@ const EditorSurface = ({
   textareaRef,
   initialView,
   height,
+  fullScreen = false,
   onHeightChange,
 }: Props) => {
   const [cursors, setCursors] = useState<Match[]>([]);
@@ -182,6 +184,7 @@ const EditorSurface = ({
         commit(snapshot.value, snapshot.cursors);
       }
     } else if (event.key === 'Escape' || event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End' || (mod && event.key.toLowerCase() === 'a')) {
+      if (event.key === 'Escape' && cursors.length) event.preventDefault();
       setCursors([]);
     }
   };
@@ -412,8 +415,8 @@ const EditorSurface = ({
     <>
       <div
         ref={boxRef}
-        className={`flex border border-gray-300 bg-white overflow-hidden ${height === null ? 'h-[60vh]' : ''}`}
-        style={height === null ? undefined : { height }}
+        className={`flex border border-gray-300 bg-white overflow-hidden ${fullScreen ? 'min-h-32 flex-1' : height === null ? 'h-[60vh]' : ''}`}
+        style={fullScreen || height === null ? undefined : { height }}
       >
         {showLineNumbers && (
           <div
@@ -492,6 +495,7 @@ const EditorSurface = ({
         aria-orientation="horizontal"
         aria-label="Resize editor"
         aria-valuenow={height ?? undefined}
+        hidden={fullScreen}
         tabIndex={0}
         title="Drag to resize — double-click to reset"
         onPointerDown={startDrag}
@@ -500,7 +504,9 @@ const EditorSurface = ({
         onPointerCancel={endDrag}
         onDoubleClick={() => onHeightChange(null)}
         onKeyDown={onHandleKeyDown}
-        className={`group flex h-3 cursor-ns-resize touch-none select-none items-center justify-center border border-t-0 border-gray-300 outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
+        className={`group h-3 cursor-ns-resize touch-none select-none items-center justify-center border border-t-0 border-gray-300 outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
+          fullScreen ? 'hidden' : 'flex'
+        } ${
           dragging ? 'bg-gray-100' : 'bg-gray-50 hover:bg-gray-100'
         }`}
       >

@@ -3,8 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
+  IoContractOutline,
   IoDocumentOutline,
   IoDownloadOutline,
+  IoExpandOutline,
   IoFolderOpenOutline,
   IoListOutline,
   IoReturnDownBackOutline,
@@ -120,6 +122,47 @@ function describeOpenError(error: unknown): string {
 
 const TextEditor = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
+  const fullScreenButtonRef = useRef<HTMLButtonElement>(null);
+  const [inlineHeight, setInlineHeight] = useState<number | null>(null);
+  const fullScreen = inlineHeight !== null;
+
+  useEffect(() => {
+    if (!fullScreen) return;
+
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+
+    // Keep keyboard and screen reader navigation inside the expanded editor.
+    const background: HTMLElement[] = [];
+    for (
+      let element: HTMLElement | null = editorRef.current;
+      element && element !== document.body;
+      element = element.parentElement
+    ) {
+      for (const sibling of element.parentElement?.children ?? []) {
+        if (sibling !== element && sibling instanceof HTMLElement && !sibling.inert) {
+          sibling.inert = true;
+          background.push(sibling);
+        }
+      }
+    }
+
+    return () => {
+      root.style.overflow = previousOverflow;
+      for (const element of background) element.inert = false;
+    };
+  }, [fullScreen]);
+
+  const toggleFullScreen = () => {
+    if (fullScreen) {
+      setInlineHeight(null);
+    } else if (editorRef.current) {
+      setInlineHeight(editorRef.current.getBoundingClientRect().height);
+    }
+    fullScreenButtonRef.current?.focus({ preventScroll: true });
+  };
 
   const [firstTab] = useState(() => createTab());
   const [tabs, setTabs] = useState<Tab[]>([firstTab]);
@@ -786,6 +829,13 @@ const TextEditor = () => {
   // Scoped to the editor container: Cmd+F elsewhere on the page still reaches the
   // browser's own find.
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (fullScreen && e.key === 'Escape') {
+      e.preventDefault();
+      toggleFullScreen();
+      return;
+    }
+
     const mod = e.metaKey || e.ctrlKey;
     if (!mod) return;
 
@@ -825,12 +875,18 @@ const TextEditor = () => {
 
   const editor = (
     <div
+      ref={editorRef}
+      role={fullScreen ? 'dialog' : undefined}
+      aria-modal={fullScreen || undefined}
+      aria-label={fullScreen ? 'Text editor' : undefined}
       onKeyDown={onKeyDown}
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      className="relative"
+      className={fullScreen
+        ? 'fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain bg-white p-3 sm:p-5 [&>*]:shrink-0'
+        : 'relative'}
     >
       {dropping && (
         // pointer-events-none is load-bearing: an overlay that took the pointer
@@ -900,6 +956,17 @@ const TextEditor = () => {
           <IoReturnDownBackOutline className={iconClass} aria-hidden />
           Wrap
         </button>
+        <button
+          ref={fullScreenButtonRef}
+          type="button"
+          onClick={toggleFullScreen}
+          className={buttonClass}
+        >
+          {fullScreen
+            ? <IoContractOutline className={iconClass} aria-hidden />
+            : <IoExpandOutline className={iconClass} aria-hidden />}
+          {fullScreen ? 'Exit full screen' : 'Full screen'}
+        </button>
       </div>
 
       <TabBar tabs={tabs} activeId={activeId} onSelect={onSelectTab} onClose={doCloseTab} onNew={doNew} />
@@ -945,6 +1012,7 @@ const TextEditor = () => {
         textareaRef={textareaRef}
         initialView={active.view}
         height={editorHeight}
+        fullScreen={fullScreen}
         onHeightChange={setEditorHeight}
       />
 
@@ -964,7 +1032,7 @@ const TextEditor = () => {
       title="Online Text Editor"
       description={`Edit up to ${MAX_TABS} files at once in your browser, with find and replace, regular expressions, and line tools. Press [1 Cmd/Ctrl+F 2] inside the editor to search, or drop files straight onto it to open them in tabs — nothing is uploaded.`}
       backColor="rose"
-      extraElements={editor}
+      extraElements={<div style={inlineHeight === null ? undefined : { minHeight: inlineHeight }}>{editor}</div>}
     />
   );
 };
