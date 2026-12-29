@@ -197,7 +197,7 @@ export const MarkdownPreview = () => {
               </div>
               <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-4 sm:p-8">
                 {fullscreen && (
-                  <div className="prose mx-auto" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                  <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: previewHtml }} />
                 )}
               </div>
             </div>
