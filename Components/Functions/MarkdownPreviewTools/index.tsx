@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
-import { IoTrashOutline } from 'react-icons/io5';
+import { IoContractOutline, IoExpandOutline, IoTrashOutline } from 'react-icons/io5';
 import { FileDropZone, LoadFileButton } from '@/Components/View/FileInput';
 import Panel from '@/Components/MainView/MainPanel/Panel';
 import { formatTextStats } from '@/Components/Functions/Utils';
@@ -33,7 +33,9 @@ export const MarkdownPreview = () => {
   const [html, setHtml] = useState('');
   const [inputWidth, setInputWidth] = useState(50);
   const [dragging, setDragging] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const splitRef = useRef<HTMLDivElement>(null);
+  const fullscreenRef = useRef<HTMLDialogElement>(null);
   const dragRef = useRef<{ pointerId: number; x: number; width: number; availableWidth: number } | null>(null);
 
   const resizeInput = (width: number) => setInputWidth(Math.min(80, Math.max(20, width)));
@@ -50,13 +52,10 @@ export const MarkdownPreview = () => {
     return () => { cancelled = true; };
   }, [md]);
 
-  // One height for both label rows, and `shrink-0` so the column's flex layout
-  // cannot squeeze the editor's row a couple of pixels shorter than the
-  // preview's and knock the two halves out of line.
-  const labelRowClass = 'flex shrink-0 items-center justify-between gap-3 h-7';
-
   const textareaClass =
     'bg-white backdrop-blur-sm text-gray-900 placeholder:text-gray-400 p-4 w-full h-full border border-gray-200 focus:border-gray-400 focus:outline-none transition-colors duration-200 text-sm font-mono resize-none';
+
+  const previewHtml = html || '<p class="text-gray-600 text-sm">Preview will appear here...</p>';
 
   return (
     <Panel
@@ -71,11 +70,7 @@ export const MarkdownPreview = () => {
             style={{ minHeight: '500px', '--input-width': `${inputWidth}fr`, '--preview-width': `${100 - inputWidth}fr` } as CSSProperties}
           >
             <div className="flex min-w-0 flex-col gap-2 h-full">
-              {/* The count sits on the label line and follows what is typed,
-                  rather than waiting behind a button. Both columns give that
-                  line the same fixed height, so the label, the Clear button on
-                  the other side, and the two boxes below all line up. */}
-              <div className={labelRowClass}>
+              <div className="flex h-7 shrink-0 items-center justify-between gap-3">
                 <div className="flex items-baseline gap-x-3 min-w-0">
                   <span className={boxLabelClass}>Markdown Input</span>
                   <span className={boxStatsClass}>{formatTextStats(md)}</span>
@@ -148,29 +143,65 @@ export const MarkdownPreview = () => {
               <span className={`h-12 w-1 rounded-full ${dragging ? 'bg-rose-400' : 'bg-gray-200 group-hover:bg-gray-400'}`} />
             </div>
             <div className="flex min-w-0 flex-col gap-2 h-full">
-              {/* Clear rides the preview label rather than taking a row of its
-                  own; the input label row already ends in the file button. */}
-              <div className={labelRowClass}>
+              <div className="flex min-h-7 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className={boxLabelClass}>Preview</span>
-                {md && (
+                <div className="ml-auto flex flex-wrap justify-end gap-1">
+                  {md && (
+                    <button
+                      type="button"
+                      onClick={() => { setMd(''); setHtml(''); }}
+                      title="Empty both panes"
+                      className={boxButtonClass}
+                    >
+                      <IoTrashOutline className="text-sm" />
+                      Clear
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => { setMd(''); setHtml(''); }}
-                    title="Empty both panes"
+                    onClick={event => {
+                      const dialog = fullscreenRef.current;
+                      if (!dialog) return;
+                      event.currentTarget.focus();
+                      dialog.showModal();
+                      setFullscreen(true);
+                    }}
+                    aria-label="Full screen preview"
+                    aria-haspopup="dialog"
+                    title="Full screen preview"
                     className={boxButtonClass}
                   >
-                    <IoTrashOutline className="text-sm" />
-                    Clear
+                    <IoExpandOutline aria-hidden="true" className="text-sm" />
                   </button>
-                )}
+                </div>
               </div>
               <div
                 className="bg-white text-gray-900 p-4 border border-gray-200 overflow-auto prose prose-sm max-w-none"
                 style={{ minHeight: '480px' }}
-                dangerouslySetInnerHTML={{ __html: html || '<p class="text-gray-600 text-sm">Preview will appear here...</p>' }}
+                dangerouslySetInnerHTML={{ __html: fullscreen ? '' : previewHtml }}
               />
             </div>
           </div>
+          <dialog
+            ref={fullscreenRef}
+            aria-label="Full screen Markdown preview"
+            onClose={() => setFullscreen(false)}
+            className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white text-gray-900"
+          >
+            <div className="flex h-full flex-col">
+              <div className="flex shrink-0 justify-end border-b border-gray-200 p-3">
+                <button type="button" className={boxButtonClass} onClick={() => fullscreenRef.current?.close()}>
+                  <IoContractOutline aria-hidden="true" className="text-sm" />
+                  Exit full screen
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-4 sm:p-8">
+                {fullscreen && (
+                  <div className="prose mx-auto" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                )}
+              </div>
+            </div>
+          </dialog>
         </div>
       }
     />
